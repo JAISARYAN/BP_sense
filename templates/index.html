@@ -1,217 +1,718 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>BP Sense — Dashboard</title>
-
-  <!-- Bootstrap (CDN) -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Icons -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <title>BP Sense</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .header .subtitle {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .header-actions button {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 2px solid white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .header-actions button:hover {
+      background: white;
+      color: #667eea;
+    }
+
+    .content {
+      padding: 30px 24px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .card h2 {
+      color: #667eea;
+      margin-bottom: 16px;
+      font-size: 1.5em;
+    }
+
+    .card h3 {
+      color: #667eea;
+      font-size: 1.1em;
+    }
+
+    input, button {
+      padding: 12px 14px;
+      margin: 8px 0;
+      width: 100%;
+      font-size: 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    input {
+      background: white;
+      color: #333;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .secondary:hover {
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      background: white;
+      margin: 12px 0;
+      padding: 16px;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    li:hover {
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+      transform: translateX(4px);
+    }
+
+    li strong {
+      color: #667eea;
+      font-size: 1.1em;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .row input {
+      margin: 0;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #666;
+      margin-top: 12px;
+      padding: 8px;
+      background: rgba(102, 126, 234, 0.05);
+      border-radius: 8px;
+      border-left: 3px solid #667eea;
+    }
+
+    .info-box {
+      background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+      padding: 16px;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+      margin: 12px 0;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 250px;
+      margin: 20px 0;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    a button {
+      width: 100%;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .status-normal {
+      background: #10b981;
+      color: white;
+    }
+
+    .status-elevated {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .status-high {
+      background: #ef4444;
+      color: white;
+    }
+
+    @media (max-width: 600px) {
+      .header h1 {
+        font-size: 1.8em;
+      }
+      
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <div class="d-flex" id="app">
-    <!-- Sidebar -->
-    <aside class="sidebar p-3">
-      <div class="brand mb-4">
-        <img src="/static/img/health-icon.svg" onerror="this.style.display='none'"/>
-        <h4>BP Sense</h4>
-        <small class="text-muted">Smart BP Monitoring</small>
-      </div>
 
-      <nav class="nav flex-column">
-        <a class="nav-link active" href="#" id="nav-dashboard"><i class="fa fa-chart-line me-2"></i>Dashboard</a>
-        <a class="nav-link" href="#" id="nav-add"><i class="fa fa-plus-circle me-2"></i>Add Reading</a>
-        <a class="nav-link" href="#" id="nav-history"><i class="fa fa-table-list me-2"></i>History</a>
-        <a class="nav-link" href="#" id="nav-export"><i class="fa fa-file-csv me-2"></i>Export CSV</a>
-      </nav>
+<div class="container">
 
-      <div class="mt-auto small text-muted">Made for UDHBHAV-2025</div>
-    </aside>
-
-    <!-- Main -->
-    <main class="flex-fill p-4">
-      <!-- Header -->
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <h2 class="mb-0">Dashboard</h2>
-          <small class="text-muted">Overview & recent readings</small>
-        </div>
-        <div>
-          <button class="btn btn-outline-primary me-2" id="btn-refresh"><i class="fa fa-rotate"></i> Refresh</button>
-          <button class="btn btn-primary" id="open-add"><i class="fa fa-plus"></i> Add Reading</button>
-        </div>
-      </div>
-
-      <!-- Dashboard Grid -->
-      <div class="row g-3">
-        <!-- Left column: charts & summary -->
-        <div class="col-lg-8">
-          <!-- Cards -->
-          <div class="row g-3 mb-3">
-            <div class="col-md-4">
-              <div class="card info-card">
-                <div class="card-body">
-                  <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                      <div class="card-title">Latest BP</div>
-                      <div id="latestBP" class="h4 mb-0">-- / --</div>
-                      <small id="latestStatus" class="text-muted">No readings</small>
-                    </div>
-                    <div class="icon-circle bg-primary text-white"><i class="fa fa-heartbeat"></i></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="card info-card">
-                <div class="card-body">
-                  <div class="card-title">Weekly Avg</div>
-                  <div id="weeklyAvg" class="h5">-- / --</div>
-                  <small id="weeklyTip" class="text-muted d-block mt-1">Add readings to see tip</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="card info-card">
-                <div class="card-body">
-                  <div class="card-title">Entries</div>
-                  <div id="entryCount" class="h5">0</div>
-                  <small class="text-muted">Total saved readings</small>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- BP Chart -->
-          <div class="card mb-3">
-            <div class="card-body">
-              <h6 class="card-title">BP Trend</h6>
-              <canvas id="bpTrendChart" height="120"></canvas>
-            </div>
-          </div>
-
-          <!-- Lifestyle correlation -->
-          <div class="card">
-            <div class="card-body">
-              <h6 class="card-title">Lifestyle Insights</h6>
-              <div id="insightsArea" class="small text-muted">No insights yet — log lifestyle data with readings.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right column: form & history summary -->
-        <div class="col-lg-4">
-          <!-- Add Reading card (collapsible) -->
-          <div class="card mb-3" id="addCard">
-            <div class="card-body">
-              <h5 class="card-title mb-3">Add New Reading</h5>
-              <form id="bpForm" onsubmit="return false;">
-                <div class="mb-2">
-                  <label class="form-label small">Date & Time</label>
-                  <input id="datetime" class="form-control form-control-sm" type="datetime-local">
-                </div>
-
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="form-label small">Systolic</label>
-                    <input id="systolic" class="form-control form-control-sm" type="number" min="50" max="250" required>
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label small">Diastolic</label>
-                    <input id="diastolic" class="form-control form-control-sm" type="number" min="30" max="160" required>
-                  </div>
-                </div>
-
-                <div class="mb-2">
-                  <label class="form-label small">Pulse (optional)</label>
-                  <input id="pulse" class="form-control form-control-sm" type="number" min="30" max="220">
-                </div>
-
-                <hr>
-
-                <div class="mb-2">
-                  <label class="form-label small">Sleep (hours)</label>
-                  <input id="sleep" class="form-control form-control-sm" type="number" min="0" max="24">
-                </div>
-
-                <div class="mb-2">
-                  <label class="form-label small">Steps (approx.)</label>
-                  <input id="steps" class="form-control form-control-sm" type="number" min="0">
-                </div>
-
-                <div class="mb-2">
-                  <label class="form-label small">Stress (1–5)</label>
-                  <input id="stress" class="form-control form-control-sm" type="number" min="1" max="5">
-                </div>
-
-                <div class="d-grid gap-2 mt-3">
-                  <button id="saveBtn" class="btn btn-primary btn-sm">Save Reading</button>
-                  <button id="clearBtn" class="btn btn-outline-secondary btn-sm" type="button">Clear</button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <!-- History quick view -->
-          <div class="card">
-            <div class="card-body">
-              <h6 class="card-title">Recent Readings</h6>
-              <div id="recentList" class="list-group small"></div>
-              <div class="mt-3 d-grid">
-                <button id="viewAllBtn" class="btn btn-outline-primary btn-sm">View All</button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Full history modal (Bootstrap) -->
-      <div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">All Readings</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-              <div class="table-responsive">
-                <table class="table table-sm" id="historyTable">
-                  <thead>
-                    <tr>
-                      <th>Date</th><th>Systolic</th><th>Diastolic</th><th>Pulse</th><th>Sleep</th><th>Steps</th><th>Stress</th><th>Status</th><th></th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button id="exportCsv" class="btn btn-outline-secondary btn-sm">Export CSV</button>
-              <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </main>
+  <div class="header">
+    <div class="header-actions">
+      <button onclick="window.location.href='/logout'">🚪 Logout</button>
+    </div>
+    <h1>❤️ BP Sense</h1>
+    <div class="subtitle">
+      Smart Blood Pressure Monitoring & Health Tracking
+    </div>
   </div>
 
-  <!-- Bootstrap JS (CDN) -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <div class="content">
 
-  <!-- Custom JS -->
-  <script src="/static/js/main.js"></script>
+  <!-- ================= ADD READING ================= -->
+  <div class="card" style="background: linear-gradient(135deg, #f5f7fa 0%, #e9ecf1 100%); border: 2px solid #667eea; border-opacity: 0.2;">
+    <h2>📋 Add Blood Pressure Reading</h2>
+    <p style="font-size: 13px; color: #666; margin-bottom: 16px;">Enter your blood pressure and pulse readings</p>
+
+    <div style="background: white; padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+      <label style="font-size: 12px; font-weight: 600; color: #667eea; display: block; margin-bottom: 6px;">📅 Date</label>
+      <input type="date" id="reading_date" style="margin: 0;">
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: #ef4444; display: block; margin-bottom: 4px;">🔴 Systolic</label>
+          <input type="number" id="systolic" placeholder="120" style="margin: 0;">
+          <div style="font-size: 11px; color: #999; margin-top: 4px;">Top number</div>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: #667eea; display: block; margin-bottom: 4px;">🔵 Diastolic</label>
+          <input type="number" id="diastolic" placeholder="80" style="margin: 0;">
+          <div style="font-size: 11px; color: #999; margin-top: 4px;">Bottom number</div>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: #667eea; display: block; margin-bottom: 4px;">💓 Pulse</label>
+          <input type="number" id="pulse" placeholder="72" style="margin: 0;">
+          <div style="font-size: 11px; color: #999; margin-top: 4px;">Beats/min</div>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="saveReading()" style="margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-size: 16px; padding: 14px;">💾 Save Reading</button>
+    <div class="hint">✓ Your readings are saved securely and remain private.</div>
+  </div>
+
+  <!-- ================= BP TREND ================= -->
+  <div class="card">
+    <h2>📈 Your Blood Pressure Trend</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 16px 0;">
+      <div style="background: #f0f9ff; padding: 16px; border-radius: 10px; text-align: center; border: 2px solid #667eea;">
+        <div style="font-size: 24px; font-weight: bold; color: #667eea;" id="latest-systolic">--</div>
+        <div style="font-size: 12px; color: #666; margin-top: 4px;">Latest Systolic</div>
+      </div>
+      <div style="background: #f0f9ff; padding: 16px; border-radius: 10px; text-align: center; border: 2px solid #667eea;">
+        <div style="font-size: 24px; font-weight: bold; color: #667eea;" id="latest-diastolic">--</div>
+        <div style="font-size: 12px; color: #666; margin-top: 4px;">Latest Diastolic</div>
+      </div>
+      <div style="background: #f0f9ff; padding: 16px; border-radius: 10px; text-align: center; border: 2px solid #667eea;">
+        <div style="font-size: 24px; font-weight: bold; color: #667eea;" id="avg-reading">--</div>
+        <div style="font-size: 12px; color: #666; margin-top: 4px;">Average</div>
+      </div>
+    </div>
+
+    <div style="margin: 20px 0; padding: 16px; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444); border-radius: 10px; color: white;">
+      <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+        <div>🟢 Normal<br>< 120</div>
+        <div>🟠 Elevated<br>120-139</div>
+        <div>🔴 High<br>≥ 140</div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="bpChart"></canvas>
+    </div>
+
+    <div id="bpInsight" class="info-box"></div>
+  </div>
+
+  <!-- ================= HISTORY ================= -->
+  <div class="card">
+    <h2>📝 Reading History</h2>
+    <button class="secondary" onclick="loadHistory()" style="margin-bottom: 16px;">🔄 Refresh</button>
+    <ul id="history" style="max-height: 300px; overflow-y: auto;"></ul>
+  </div>
+
+  <!-- ================= MEDICATION ================= -->
+  <div class="card">
+    <h2>⏰ Medication Reminder</h2>
+    <p style="font-size: 13px; color: #666; margin-bottom: 12px;">Never miss your medication dose</p>
+    
+    <div style="background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: #667eea; display: block; margin-bottom: 4px;">⏰ Time</label>
+          <input type="time" id="med_time" style="margin: 0;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: #667eea; display: block; margin-bottom: 4px;">💊 Medication</label>
+          <input type="text" id="med_name" placeholder="e.g., Blood Pressure Pill" style="margin: 0;">
+        </div>
+      </div>
+      <button onclick="setReminder()" style="margin-top: 12px; margin-bottom: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🔔 Add Reminder</button>
+    </div>
+    
+    <div id="reminders-list"></div>
+    <div class="hint">📱 You'll get a notification when it's time for your medication.</div>
+  </div>
+
+  <!-- ================= HEALTH TOOLS ================= -->
+  <div class="card" style="background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%); border: 2px solid #667eea;">
+    <h2>📊 Health Reports</h2>
+    <p style="font-size: 13px; color: #666; margin-bottom: 16px;">Generate a professional health report for your doctor</p>
+
+    <a href="/weekly-report" target="_blank" style="text-decoration: none;">
+      <button style="margin: 0; background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-size: 16px; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        📥 Download Weekly PDF Report
+      </button>
+    </a>
+
+    <div class="hint" style="margin-top: 16px;">
+      🏥 <strong>Perfect for:</strong><br>
+      • Doctor appointments<br>
+      • Health monitoring<br>
+      • Trend analysis<br>
+      • Medical records
+    </div>
+  </div>
+
+  </div>
+</div>
+
+<script>
+let bpChart = null;
+
+/* ================= SAVE READING ================= */
+async function saveReading() {
+  const payload = {
+    reading_date: document.getElementById("reading_date").value,
+    systolic: document.getElementById("systolic").value,
+    diastolic: document.getElementById("diastolic").value,
+    pulse: document.getElementById("pulse").value
+  };
+
+  if (!payload.reading_date || !payload.systolic || !payload.diastolic) {
+    alert("Date, systolic and diastolic are required");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/add", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (data.status === "success") {
+      alert("Reading saved successfully!");
+      document.getElementById("reading_date").value = "";
+      document.getElementById("systolic").value = "";
+      document.getElementById("diastolic").value = "";
+      document.getElementById("pulse").value = "";
+      loadHistory();
+    } else {
+      alert("Error: " + (data.error || "Unknown error"));
+    }
+  } catch (err) {
+    alert("Failed to save reading: " + err.message);
+    console.error(err);
+  }
+}
+
+/* ================= LOAD HISTORY ================= */
+async function loadHistory() {
+  const res = await fetch("/api/readings");
+  const data = await res.json();
+
+  const list = document.getElementById("history");
+  list.innerHTML = "";
+
+  // Display latest readings
+  data.slice(0, 10).reverse().forEach(r => {
+    const date = new Date(r[0]);
+    const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    
+    // Determine status
+    let status = "🟢 Normal";
+    let statusColor = "#10b981";
+    if (r[1] >= 140 || r[2] >= 90) {
+      status = "🔴 High";
+      statusColor = "#ef4444";
+    } else if (r[1] >= 120 || r[2] >= 80) {
+      status = "🟠 Elevated";
+      statusColor = "#f59e0b";
+    }
+    
+    list.innerHTML += `
+      <li style="border-left-color: ${statusColor};">
+        <strong style="color: ${statusColor};">${formattedDate}</strong><br>
+        BP: <span style="font-weight: bold; color: ${statusColor};">${r[1]}/${r[2]}</span> mmHg | Pulse: ${r[3]} | ${status}
+      </li>
+    `;
+  });
+
+  drawChart(data.slice(-7).reverse());
+}
+
+/* ================= SIMPLE CHART ================= */
+function drawChart(rows) {
+  if (rows.length === 0) {
+    document.getElementById("latest-systolic").textContent = "--";
+    document.getElementById("latest-diastolic").textContent = "--";
+    document.getElementById("avg-reading").textContent = "--";
+    return;
+  }
+
+  const labels = rows.map(r => {
+    const d = new Date(r[0]);
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  });
+  
+  const systolic = rows.map(r => r[1]);
+  const diastolic = rows.map(r => r[2]);
+
+  // Update summary stats
+  const latestReading = rows[rows.length - 1];
+  document.getElementById("latest-systolic").textContent = latestReading[1];
+  document.getElementById("latest-diastolic").textContent = latestReading[2];
+  
+  const avgSystolic = Math.round(systolic.reduce((a,b)=>a+b,0) / systolic.length);
+  document.getElementById("avg-reading").textContent = avgSystolic;
+
+  const ctx = document.getElementById("bpChart").getContext("2d");
+  if (bpChart) bpChart.destroy();
+
+  bpChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: "Systolic (Top)",
+          data: systolic,
+          borderColor: "#ef4444",
+          backgroundColor: "rgba(239,68,68,0.1)",
+          tension: 0.4,
+          fill: true,
+          pointRadius: 6,
+          pointBackgroundColor: "#ef4444",
+          pointBorderColor: "white",
+          pointBorderWidth: 2
+        },
+        {
+          label: "Diastolic (Bottom)",
+          data: diastolic,
+          borderColor: "#667eea",
+          backgroundColor: "rgba(102,126,234,0.1)",
+          tension: 0.4,
+          fill: true,
+          pointRadius: 6,
+          pointBackgroundColor: "#667eea",
+          pointBorderColor: "white",
+          pointBorderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: {
+            usePointStyle: true,
+            padding: 16,
+            font: { size: 13, weight: 'bold' }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: false,
+          min: 60,
+          max: 180,
+          ticks: {
+            callback: function(value) { return value + ' mmHg'; }
+          },
+          grid: {
+            color: 'rgba(0,0,0,0.05)'
+          }
+        },
+        x: {
+          grid: {
+            display: false
+          }
+        }
+      }
+    }
+  });
+
+  updateInsight(systolic);
+}
+
+/* ================= INSIGHT ================= */
+function updateInsight(values) {
+  const el = document.getElementById("bpInsight");
+  if (!values.length) {
+    el.innerHTML = "📊 No readings yet. Start tracking your blood pressure!";
+    return;
+  }
+
+  const avg = values.reduce((a,b)=>a+b,0) / values.length;
+  const latest = values[values.length - 1];
+
+  let message = "";
+  let icon = "✅";
+
+  if (latest >= 140) {
+    message = "<strong style='color: #ef4444;'>🔴 HIGH - Your reading is HIGH.</strong><br>This may indicate hypertension. Please consult a doctor if this persists.";
+    icon = "⚠️";
+  } else if (latest >= 120) {
+    message = "<strong style='color: #f59e0b;'>🟠 ELEVATED - Your reading is ELEVATED.</strong><br>Reduce salt intake and manage stress. Continue monitoring.";
+    icon = "⚠️";
+  } else {
+    message = "<strong style='color: #10b981;'>🟢 NORMAL - Your reading is NORMAL.</strong><br>Great job! Keep up your healthy lifestyle.";
+  }
+
+  message += "<br><br><small>Average: " + Math.round(avg) + " mmHg | Latest: " + latest + " mmHg</small>";
+  
+  el.innerHTML = message;
+}
+
+/* ================= REMINDER ================= */
+function setReminder() {
+  const time = document.getElementById("med_time").value;
+  const med_name = document.getElementById("med_name").value || "Medication";
+  
+  if (!time) {
+    alert("Please select a time!");
+    return;
+  }
+  
+  // Get existing reminders
+  let reminders = JSON.parse(localStorage.getItem("bp_reminders")) || [];
+  
+  // Add new reminder
+  const reminder = {
+    id: Date.now(),
+    time: time,
+    name: med_name,
+    created: new Date().toLocaleString()
+  };
+  
+  reminders.push(reminder);
+  localStorage.setItem("bp_reminders", JSON.stringify(reminders));
+  
+  // Clear inputs
+  document.getElementById("med_time").value = "";
+  document.getElementById("med_name").value = "";
+  
+  // Refresh display
+  displayReminders();
+  
+  alert("✅ Reminder added for " + time + "!");
+  
+  // Request notification permission
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+}
+
+function deleteReminder(id) {
+  let reminders = JSON.parse(localStorage.getItem("bp_reminders")) || [];
+  reminders = reminders.filter(r => r.id !== id);
+  localStorage.setItem("bp_reminders", JSON.stringify(reminders));
+  displayReminders();
+}
+
+function displayReminders() {
+  const container = document.getElementById("reminders-list");
+  let reminders = JSON.parse(localStorage.getItem("bp_reminders")) || [];
+  
+  if (reminders.length === 0) {
+    container.innerHTML = "";
+    return;
+  }
+  
+  container.innerHTML = "<h3 style='color: #667eea; margin-bottom: 12px; font-size: 1em;'>Your Reminders:</h3>";
+  
+  reminders.forEach(reminder => {
+    const el = document.createElement("div");
+    el.style.cssText = `
+      background: white;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    `;
+    
+    el.innerHTML = `
+      <div>
+        <strong style="color: #667eea;">${reminder.name}</strong><br>
+        <small style="color: #999;">⏰ ${reminder.time}</small>
+      </div>
+      <button onclick="deleteReminder(${reminder.id})" style="
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+      ">Delete</button>
+    `;
+    
+    container.appendChild(el);
+  });
+}
+
+// Check reminders every minute
+setInterval(function() {
+  let reminders = JSON.parse(localStorage.getItem("bp_reminders")) || [];
+  const now = new Date();
+  const currentTime = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  
+  reminders.forEach(reminder => {
+    if (reminder.time === currentTime && !reminder.notified) {
+      // Send notification
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("BP Sense - Medication Reminder", {
+          body: `Time for ${reminder.name}!`,
+          icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='50' font-size='50' text-anchor='middle' dominant-baseline='middle'>❤️</text></svg>"
+        });
+      }
+      // Also show browser alert
+      alert("⏰ Time for your medication: " + reminder.name);
+    }
+  });
+}, 60000); // Check every minute
+
+// Load reminders on page load
+loadHistory();
+displayReminders();
+
+// Set today's date as default
+document.getElementById("reading_date").valueAsDate = new Date();
+
+</script>
+
 </body>
 </html>
